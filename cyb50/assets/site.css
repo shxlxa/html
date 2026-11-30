@@ -364,6 +364,15 @@ details.note li { margin-bottom: 6px; }
 	color: var(--muted);
 }
 
+/* 盘面形态判读 */
+#readingBlock { margin-bottom: 16px; }
+.reading-chip { cursor: default; margin-bottom: 10px; color: var(--text); }
+.reading-chip .dot { background: var(--muted); }
+.reading-chip.tone-green .dot { background: #3ecf8e; }
+.reading-chip.tone-red .dot { background: #f0616d; }
+.reading-chip.tone-yellow .dot { background: #e9c77b; }
+#readingBlock .analysis { margin-top: 8px; }
+
 .kpis.three { grid-template-columns: repeat(3, 1fr); }
 .kpi .value.small-value { font-size: 20px; }
 

@@ -90,6 +90,32 @@
 			'由大模型 ' + a.model + ' 依据下方数据生成 · ' + a.generated_at;
 	}
 
+	function renderReading() {
+		const r = data.reading;
+		const block = $('readingBlock');
+		if (!r || !r.label) {
+			block.hidden = true;
+			return;
+		}
+		block.hidden = false;
+		$('readingChip').className = 'chip reading-chip tone-' + (r.tone || 'grey');
+		$('readingLabel').textContent = r.label;
+		const lines = [];
+		if (r.note) lines.push(r.note);
+		if (r.facts_line) lines.push(r.facts_line);
+		$('readingFacts').innerHTML = lines.join('<br>');
+		const text = $('readingText');
+		if (r.text) {
+			text.textContent = r.text;
+			text.classList.remove('empty');
+		} else {
+			text.textContent = '（人话解读生成失败，仅显示规则判读）';
+			text.classList.add('empty');
+		}
+		$('readingMeta').textContent = (r.date || '') + ' 收盘后 · 形态由规则判定 · 人话由 ' +
+			(r.model || '大模型') + ' 生成 · 数据更新于 ' + (data.generated_at || '');
+	}
+
 	function renderKpis() {
 		const s = data.summary;
 		const market = marketSeries();
@@ -194,6 +220,7 @@
 			return;
 		}
 		ma20 = movingAverage(marketSeries().values, MA_WINDOW);
+		renderReading();
 		renderAnalysis();
 		renderKpis();
 		buildCharts();
