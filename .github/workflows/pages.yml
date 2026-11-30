@@ -15,11 +15,11 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
+# 上传与部署分两个 job：deploy-pages 通过 Twirp artifact 服务查 artifact，
+# 该索引比 REST 慢，同一 job 内连续执行会间歇性报 "Found 0 artifact(s)"
+# (actions/deploy-pages#451)。拆开后 deploy job 换新 runner、晚十几秒才查，索引已追上。
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,24 +30,14 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: "."
-      - name: Wait for artifact visibility
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.run_id }}
-          REPO: ${{ github.repository }}
-        run: |
-          for i in $(seq 1 30); do
-            n=$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" \
-              --jq '[.artifacts[] | select(.name=="github-pages")] | length')
-            if [ "$n" -gt 0 ]; then
-              echo "github-pages artifact visible after $((i * 5))s"
-              exit 0
-            fi
-            echo "artifact not listed yet ($((i * 5))s), waiting..."
-            sleep 5
-          done
-          echo "::error::github-pages artifact still not listed after 150s"
-          exit 1
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
